@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Portal</title>
+    <style>
+        body { font-family: sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); width: 90%; max-width: 400px; text-align: center; }
+        input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        button { width: 100%; padding: 15px; background-color: #1a73e8; color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        #preview { width: 100%; margin-top: 10px; border-radius: 6px; display: none; }
+        #status { margin-top: 10px; font-weight: bold; color: #555; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Onsite Attendance</h2>
+    <input type="text" id="name" placeholder="Full Name" required>
+    <input type="text" id="phone" placeholder="Phone Number" required>
+    <input type="text" id="manager" placeholder="Manager Name" required>
+    
+    <label style="display:block; margin-top:10px; font-size:14px;">Take Live Photo:</label>
+    <input type="file" id="photoFile" accept="image/*" capture="camera">
+    <img id="preview" src="">
+
+    <button onclick="submitAttendance()">SUBMIT ATTENDANCE</button>
+    <div id="status"></div>
+</div>
+
+<script>
+    // YOUR GOOGLE SCRIPT URL
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbwMx3kgpZh2Hac8egWpnBS1KaKCPwOwQ_lPaGmBqa_1L47AScve6PYx2MsYu5ZmQ8-xdQ/exec';
+    let base64Image = "";
+
+    document.getElementById('photoFile').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        reader.onload = function() {
+            document.getElementById('preview').src = reader.result;
+            document.getElementById('preview').style.display = 'block';
+            base64Image = reader.result; // This stores the photo data
+        };
+        reader.readAsDataURL(file);
+    });
+
+    function submitAttendance() {
+        const status = document.getElementById('status');
+        status.innerText = "Capturing Location...";
+
+        navigator.geolocation.getCurrentPosition((position) => {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            const mapLink = `https://www.google.com/maps?q=${lat},${lon}`;
+
+            status.innerText = "Syncing with Google Sheets...";
+
+            const data = {
+                name: document.getElementById('name').value,
+                phone: document.getElementById('phone').value,
+                manager: document.getElementById('manager').value,
+                entryTime: new Date().toLocaleString(),
+                photo: "Captured", 
+                location: mapLink,
+                exitTime: "N/A"
+            };
+
+            fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors', 
+                body: JSON.stringify(data)
+            })
+            .then(() => {
+                status.style.color = "green";
+                status.innerText = "✅ Attendance Recorded!";
+                alert("Success! Your data has been saved to the spreadsheet.");
+            })
+            .catch(() => {
+                status.style.color = "red";
+                status.innerText = "❌ Connection Error.";
+            });
+
+        }, () => {
+            status.style.color = "red";
+            status.innerText = "❌ Error: Turn on GPS/Location.";
+        });
+    }
+</script>
+
+</body>
+</html>
