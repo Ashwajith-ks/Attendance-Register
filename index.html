@@ -1,75 +1,1131 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <style>
-        body { font-family: sans-serif; text-align: center; padding: 20px; background: #f0f2f5; }
-        .box { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); max-width: 400px; margin: auto; }
-        input, button { width: 100%; padding: 15px; margin: 10px 0; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; }
-        button { background: #1a73e8; color: white; font-weight: bold; border: none; }
-        #preview { width: 100%; display: none; margin-top: 10px; border-radius: 8px; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoveTrack — Site Attendance Register</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+/* ─── RESET & VARIABLES ─────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --brand:       #f97316;
+  --brand-dark:  #ea6c0b;
+  --brand-light: #fff7ed;
+  --navy:        #0f172a;
+  --navy-2:      #1e293b;
+  --slate:       #334155;
+  --muted:       #64748b;
+  --border:      #e2e8f0;
+  --border-2:    #f1f5f9;
+  --bg:          #f8fafc;
+  --white:       #ffffff;
+  --green:       #16a34a;
+  --green-bg:    #f0fdf4;
+  --green-bdr:   #bbf7d0;
+  --red:         #dc2626;
+  --red-bg:      #fef2f2;
+  --red-bdr:     #fecaca;
+  --shadow-sm:   0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:   0 4px 16px rgba(0,0,0,0.07), 0 2px 6px rgba(0,0,0,0.04);
+  --shadow-lg:   0 10px 40px rgba(0,0,0,0.1), 0 4px 12px rgba(0,0,0,0.05);
+  --radius:      14px;
+  --radius-sm:   8px;
+  --font:        'DM Sans', sans-serif;
+  --display:     'Outfit', sans-serif;
+  --mono:        'DM Mono', monospace;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--navy);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── CONTAINER ─────────────────────────────────────── */
+.container {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ─── HEADER ────────────────────────────────────────── */
+.header {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  gap: 20px;
+}
+
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon {
+  width: 40px; height: 40px;
+  background: var(--brand);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+.logo-brand {
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--navy);
+  display: block;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.logo-sub {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+
+.header-center { flex: 1; display: flex; justify-content: center; }
+.live-clock {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--navy);
+  color: #fff;
+  padding: 6px 16px;
+  border-radius: 100px;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+.clock-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 6px #4ade80;
+  animation: blink 2s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+.header-right { display: flex; align-items: center; }
+.date-chip {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--slate);
+  white-space: nowrap;
+}
+.date-chip svg { color: var(--brand); flex-shrink: 0; }
+
+/* ─── HERO STRIP ────────────────────────────────────── */
+.hero-strip {
+  background: var(--navy);
+  color: #fff;
+  padding: 28px 0;
+  border-bottom: 3px solid var(--brand);
+}
+.hero-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.hero-title {
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.hero-sub {
+  font-size: 14px;
+  color: #94a3b8;
+  margin-top: 6px;
+  max-width: 480px;
+}
+.hero-stats { display: flex; align-items: center; gap: 0; }
+.hero-stat { padding: 0 28px; text-align: center; }
+.hs-val {
+  font-family: var(--display);
+  font-size: 36px;
+  font-weight: 800;
+  display: block;
+  line-height: 1;
+  color: var(--brand);
+}
+.hs-val.green { color: #4ade80; }
+.hs-val.red   { color: #f87171; }
+.hs-lbl { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; display: block; }
+.hero-stat-div { width: 1px; height: 40px; background: #1e293b; }
+
+/* ─── MAIN GRID ─────────────────────────────────────── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 440px 1fr;
+  gap: 28px;
+  padding-top: 28px;
+  padding-bottom: 60px;
+  align-items: start;
+}
+
+/* ─── FORM PANEL ────────────────────────────────────── */
+.form-panel { display: flex; flex-direction: column; gap: 16px; }
+
+/* ─── STEP CARD ─────────────────────────────────────── */
+.step-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s;
+}
+.step-card:focus-within {
+  box-shadow: var(--shadow-md);
+  border-color: #cbd5e1;
+}
+
+.step-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+.step-badge {
+  background: var(--brand);
+  color: #fff;
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 800;
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  letter-spacing: 0.02em;
+}
+.step-title {
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.2;
+}
+.step-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* ─── FORM FIELDS ───────────────────────────────────── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field.full { grid-column: 1 / -1; }
+
+label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--slate);
+  letter-spacing: 0.01em;
+}
+.req { color: var(--brand); }
+
+input, select {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--navy);
+  background: var(--white);
+  outline: none;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+input::placeholder { color: #94a3b8; }
+input:focus, select:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(249,115,22,0.12);
+}
+select { cursor: pointer; }
+select option { background: #fff; }
+
+/* Toggle buttons */
+.type-toggle { display: flex; gap: 8px; }
+.type-btn {
+  flex: 1; height: 44px;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.type-btn.active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(249,115,22,0.3);
+}
+.type-btn:not(.active):hover { border-color: var(--brand); color: var(--brand); }
+
+/* ─── CAMERA ────────────────────────────────────────── */
+.cam-container { display: flex; flex-direction: column; gap: 12px; }
+.cam-viewport {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  aspect-ratio: 4/3;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.cam-idle { text-align: center; color: var(--muted); }
+.cam-idle-icon {
+  width: 72px; height: 72px;
+  background: var(--border-2);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 12px;
+  color: #94a3b8;
+}
+.cam-idle-text { font-size: 14px; font-weight: 500; color: var(--slate); }
+.cam-idle-hint { font-size: 12px; color: #94a3b8; margin-top: 3px; }
+
+#video { width: 100%; height: 100%; object-fit: cover; display: none; }
+#snap-img { width: 100%; height: 100%; object-fit: cover; display: none; position: absolute; inset: 0; }
+
+/* Corner frame overlay when camera is live */
+.cam-frame { position: absolute; inset: 12px; pointer-events: none; }
+.corner {
+  position: absolute;
+  width: 20px; height: 20px;
+  border-color: var(--brand);
+  border-style: solid;
+}
+.corner.tl { top: 0; left: 0; border-width: 3px 0 0 3px; border-radius: 3px 0 0 0; }
+.corner.tr { top: 0; right: 0; border-width: 3px 3px 0 0; border-radius: 0 3px 0 0; }
+.corner.bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-radius: 0 0 0 3px; }
+.corner.br { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-radius: 0 0 3px 0; }
+
+.retake-btn {
+  position: absolute; bottom: 12px; right: 12px;
+  display: flex; align-items: center; gap: 5px;
+  background: rgba(15,23,42,0.75);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px; font-weight: 600;
+  cursor: pointer; letter-spacing: 0.02em;
+  font-family: var(--font);
+  transition: background 0.15s;
+}
+.retake-btn:hover { background: rgba(15,23,42,0.9); }
+
+.cam-actions { display: flex; gap: 10px; }
+.cam-btn {
+  flex: 1; height: 44px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: 13px; font-weight: 600;
+  cursor: pointer; border: none;
+  transition: all 0.18s; letter-spacing: 0.01em;
+}
+.cam-btn.secondary {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  color: var(--slate);
+}
+.cam-btn.secondary:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-light); }
+.cam-btn.primary {
+  background: var(--brand);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(249,115,22,0.3);
+}
+.cam-btn.primary:hover { background: var(--brand-dark); transform: translateY(-1px); }
+
+/* ─── GPS ───────────────────────────────────────────── */
+.gps-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+  transition: border-color 0.2s;
+}
+.gps-card.detected { background: var(--green-bg); border-color: var(--green-bdr); }
+.gps-icon {
+  width: 36px; height: 36px;
+  background: var(--brand-light);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--brand);
+  flex-shrink: 0;
+}
+.gps-card.detected .gps-icon { background: var(--green-bg); color: var(--green); }
+.gps-info { flex: 1; min-width: 0; }
+.gps-coords {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--navy);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.gps-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.detect-btn {
+  width: 100%; height: 44px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: 13px; font-weight: 600;
+  color: var(--slate);
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.detect-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-light); }
+.detect-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ─── CHECKLIST & SUBMIT ────────────────────────────── */
+.submit-card { border: 2px dashed var(--border); background: var(--bg); }
+.checklist { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+.check-row {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; font-weight: 500; color: #94a3b8;
+  transition: color 0.2s;
+}
+.check-row.done { color: var(--green); }
+.check-circle {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 2px solid #e2e8f0;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.check-row.done .check-circle { background: var(--green); border-color: var(--green); color: #fff; }
+.check-circle svg { display: none; }
+.check-row.done .check-circle svg { display: block; }
+
+.submit-btn {
+  width: 100%; height: 52px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: var(--navy);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.submit-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--brand) 0%, #fb923c 100%);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.submit-btn:hover::before { opacity: 1; }
+.submit-btn > * { position: relative; z-index: 1; }
+.submit-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.submit-btn:active { transform: translateY(0); }
+
+/* ─── LOG PANEL ─────────────────────────────────────── */
+.log-panel {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  position: sticky;
+  top: 92px;
+  max-height: calc(100vh - 110px);
+  display: flex;
+  flex-direction: column;
+}
+.log-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.log-title {
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--navy);
+}
+.log-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.export-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 14px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: 12px; font-weight: 600;
+  color: var(--slate);
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+.export-btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-light); }
+
+#log-list { overflow-y: auto; flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+
+/* ─── EMPTY STATE ───────────────────────────────────── */
+.empty-log {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 60px 20px; color: var(--muted);
+  text-align: center;
+}
+.empty-icon {
+  width: 72px; height: 72px;
+  background: var(--border-2);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 16px;
+  color: #cbd5e1;
+}
+.empty-title { font-weight: 600; color: var(--slate); font-size: 15px; }
+.empty-hint { font-size: 13px; margin-top: 4px; }
+
+/* ─── LOG ENTRY CARD ────────────────────────────────── */
+.log-entry {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  transition: box-shadow 0.18s;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+.log-entry:hover { box-shadow: var(--shadow-sm); }
+
+.entry-photo {
+  width: 52px; height: 52px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--border);
+}
+.entry-body { flex: 1; min-width: 0; }
+.entry-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.entry-name { font-size: 14px; font-weight: 700; color: var(--navy); }
+.entry-id { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px;
+  border-radius: 100px;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+.badge-in { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-bdr); }
+.badge-out { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bdr); }
+
+.entry-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.meta-tag {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px; color: var(--muted);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 2px 8px;
+}
+.meta-tag svg { color: var(--brand); flex-shrink: 0; }
+.meta-tag.mono { font-family: var(--mono); }
+
+.entry-time { font-size: 12px; font-weight: 600; color: var(--slate); white-space: nowrap; }
+
+/* ─── TOAST ─────────────────────────────────────────── */
+.toast {
+  position: fixed; bottom: 28px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--navy);
+  color: #fff;
+  padding: 13px 22px;
+  border-radius: 100px;
+  font-size: 14px; font-weight: 600;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: var(--shadow-lg);
+  opacity: 0; pointer-events: none;
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 999;
+  white-space: nowrap;
+  border: 1px solid #1e293b;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast-icon {
+  width: 24px; height: 24px;
+  background: var(--green);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ─── RESPONSIVE ────────────────────────────────────── */
+@media (max-width: 900px) {
+  .main-grid { grid-template-columns: 1fr; }
+  .log-panel { position: static; max-height: none; }
+  .hero-sub { display: none; }
+  .hero-stat { padding: 0 16px; }
+}
+@media (max-width: 640px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .field.full { grid-column: 1; }
+  .hero-inner { flex-direction: column; gap: 16px; }
+  .hero-stats { width: 100%; justify-content: center; }
+  .header-right { display: none; }
+  .hero-title { font-size: 22px; }
+  .container { padding: 0 16px; }
+}
+
+</style>
 </head>
 <body>
-    <div class="box">
-        <h2>Live Attendance</h2>
-        <input type="text" id="name" placeholder="Staff Name">
-        <input type="text" id="phone" placeholder="Phone Number">
-        <input type="text" id="manager" placeholder="Manager Name">
-        
-        <p>Step 1: Take Live Photo</p>
-        <input type="file" id="cameraInput" accept="image/*" capture="camera">
-        <img id="preview">
 
-        <button onclick="submitData()">SUBMIT ATTENDANCE</button>
-        <p id="msg"></p>
+  <!-- HEADER -->
+  <header class="header">
+    <div class="container header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <span class="logo-brand">MoveTrack</span>
+          <span class="logo-sub">Attendance Portal</span>
+        </div>
+      </div>
+      <div class="header-center">
+        <div class="live-clock">
+          <div class="clock-dot"></div>
+          <span id="live-time">--:--:--</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="date-chip">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span id="live-date">--</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO STRIP -->
+  <div class="hero-strip">
+    <div class="container hero-inner">
+      <div>
+        <h1 class="hero-title">Site Attendance Register</h1>
+        <p class="hero-sub">Capture employee check-ins with photo proof, GPS location &amp; job tracking — all in one tap.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hs-val" id="stat-total">0</span>
+          <span class="hs-lbl">Total Today</span>
+        </div>
+        <div class="hero-stat-div"></div>
+        <div class="hero-stat">
+          <span class="hs-val green" id="stat-in">0</span>
+          <span class="hs-lbl">Checked In</span>
+        </div>
+        <div class="hero-stat-div"></div>
+        <div class="hero-stat">
+          <span class="hs-val red" id="stat-out">0</span>
+          <span class="hs-lbl">Checked Out</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main class="container main-grid">
+
+    <!-- LEFT: FORM PANEL -->
+    <div class="form-panel">
+
+      <!-- Step 1 -->
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-badge">01</div>
+          <div>
+            <h2 class="step-title">Employee Details</h2>
+            <p class="step-desc">Enter employee and job information</p>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="emp-name">Full Name <span class="req">*</span></label>
+            <input type="text" id="emp-name" placeholder="Enter full name" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="emp-id">Employee ID <span class="req">*</span></label>
+            <input type="text" id="emp-id" placeholder="EMP-001" />
+          </div>
+          <div class="field">
+            <label for="branch">Branch</label>
+            <select id="branch">
+              <option value="">Select branch</option>
+              <option>Head Office</option>
+              <option>Bengaluru</option>
+              <option>Chennai</option>
+              <option>Mumbai</option>
+              <option>Delhi</option>
+              <option>Hyderabad</option>
+              <option>Pune</option>
+              <option>Coimbatore</option>
+              <option>Kochi</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="job-no">Job Number</label>
+            <input type="text" id="job-no" placeholder="JOB-2026-0042" />
+          </div>
+          <div class="field full">
+            <label for="site-loc">Site / Delivery Location</label>
+            <input type="text" id="site-loc" placeholder="Customer address or site name" />
+          </div>
+          <div class="field full">
+            <label for="checkin-type">Check-In Type</label>
+            <div class="type-toggle">
+              <button class="type-btn active" id="btn-in" onclick="setType('IN')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                Check IN
+              </button>
+              <button class="type-btn" id="btn-out" onclick="setType('OUT')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Check OUT
+              </button>
+            </div>
+            <input type="hidden" id="checkin-type" value="IN" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-badge">02</div>
+          <div>
+            <h2 class="step-title">Capture Photo</h2>
+            <p class="step-desc">Take a photo at the job site for verification</p>
+          </div>
+        </div>
+        <div class="cam-container">
+          <div class="cam-viewport" id="cam-viewport">
+            <div class="cam-idle" id="cam-idle">
+              <div class="cam-idle-icon">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </div>
+              <p class="cam-idle-text">Camera inactive</p>
+              <p class="cam-idle-hint">Tap the button below to start</p>
+            </div>
+            <video id="video" autoplay playsinline></video>
+            <img id="snap-img" alt="Captured photo" />
+            <div class="cam-frame" id="cam-frame" style="display:none">
+              <div class="corner tl"></div><div class="corner tr"></div>
+              <div class="corner bl"></div><div class="corner br"></div>
+            </div>
+            <button class="retake-btn" id="retake-btn" style="display:none" onclick="retakePhoto()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.16"/></svg>
+              Retake
+            </button>
+          </div>
+          <div class="cam-actions">
+            <button class="cam-btn secondary" id="start-btn" onclick="startCamera()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              Start Camera
+            </button>
+            <button class="cam-btn primary" id="cap-btn" onclick="capturePhoto()" style="display:none">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+              Capture Photo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-badge">03</div>
+          <div>
+            <h2 class="step-title">GPS Location</h2>
+            <p class="step-desc">Auto-detected from your device</p>
+          </div>
+        </div>
+        <div class="gps-card" id="gps-card">
+          <div class="gps-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div class="gps-info">
+            <div class="gps-coords" id="gps-coords">Not detected yet</div>
+            <div class="gps-meta" id="gps-meta">Tap below to detect GPS coordinates</div>
+          </div>
+          <div class="gps-status" id="gps-status"></div>
+        </div>
+        <button class="detect-btn" id="loc-btn" onclick="getLocation()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          Detect My Location
+        </button>
+      </div>
+
+      <!-- Checklist & Submit -->
+      <div class="step-card submit-card">
+        <div class="checklist">
+          <div class="check-row" id="chk-name">
+            <div class="check-circle">
+              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="2 6 5 9 10 3"/></svg>
+            </div>
+            <span>Employee details filled</span>
+          </div>
+          <div class="check-row" id="chk-photo">
+            <div class="check-circle">
+              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="2 6 5 9 10 3"/></svg>
+            </div>
+            <span>Photo captured</span>
+          </div>
+          <div class="check-row" id="chk-loc">
+            <div class="check-circle">
+              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="2 6 5 9 10 3"/></svg>
+            </div>
+            <span>GPS location detected</span>
+          </div>
+        </div>
+        <button class="submit-btn" onclick="submitAttendance()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Mark Attendance
+        </button>
+      </div>
     </div>
 
-    <script>
-        const SCRIPT_URL = "PASTE_YOUR_NEW_WEB_APP_URL_HERE";
-        let photoBase64 = "";
+    <!-- RIGHT: LOG PANEL -->
+    <div class="log-panel">
+      <div class="log-header">
+        <div>
+          <h2 class="log-title">Attendance Log</h2>
+          <p class="log-sub">Live record of today's check-ins</p>
+        </div>
+        <button class="export-btn" onclick="exportCSV()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export CSV
+        </button>
+      </div>
 
-        document.getElementById('cameraInput').onchange = function(e) {
-            let reader = new FileReader();
-            reader.onload = function() {
-                document.getElementById('preview').src = reader.result;
-                document.getElementById('preview').style.display = "block";
-                photoBase64 = reader.result;
-            };
-            reader.readAsDataURL(e.target.files[0]);
-        };
+      <div id="log-list">
+        <div class="empty-log">
+          <div class="empty-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <p class="empty-title">No entries yet</p>
+          <p class="empty-hint">Completed check-ins will appear here</p>
+        </div>
+      </div>
+    </div>
 
-        function submitData() {
-            let msg = document.getElementById("msg");
-            if (!photoBase64) return alert("You must take a live photo!");
+  </main>
 
-            msg.innerText = "Fetching Live Location...";
-            
-            navigator.geolocation.getCurrentPosition((pos) => {
-                let locationLink = `https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;
+  <!-- TOAST -->
+  <div class="toast" id="toast">
+    <div class="toast-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <span>Attendance marked successfully!</span>
+  </div>
 
-                let payload = {
-                    name: document.getElementById("name").value,
-                    phone: document.getElementById("phone").value,
-                    manager: document.getElementById("manager").value,
-                    location: locationLink,
-                    photo: photoBase64
-                };
+  <script>
+/* ── MoveTrack Attendance App ── */
 
-                msg.innerText = "Sending to Google Sheet...";
+var stream     = null;
+var photoData  = null;
+var locData    = null;
+var records    = [];
+var checkType  = 'IN';
 
-                fetch(SCRIPT_URL, {
-                    method: 'POST',
-                    body: JSON.stringify(payload)
-                }).then(() => {
-                    msg.innerText = "✅ Attendance Successfully Marked!";
-                    alert("Success!");
-                });
+/* ─── CLOCK ─────────────────────────────────────────── */
+function tick() {
+  var n = new Date();
+  var t = n.toLocaleTimeString('en-IN', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  var d = n.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  document.getElementById('live-time').textContent = t;
+  document.getElementById('live-date').textContent = d;
+}
+tick();
+setInterval(tick, 1000);
 
-            }, () => {
-                alert("Please enable GPS/Location to submit!");
-            });
-        }
-    </script>
+/* ─── TYPE TOGGLE ───────────────────────────────────── */
+function setType(type) {
+  checkType = type;
+  document.getElementById('checkin-type').value = type;
+  document.getElementById('btn-in').classList.toggle('active', type === 'IN');
+  document.getElementById('btn-out').classList.toggle('active', type === 'OUT');
+}
+
+/* ─── CAMERA ────────────────────────────────────────── */
+function startCamera() {
+  navigator.mediaDevices.getUserMedia({
+    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } }
+  }).then(function (s) {
+    stream = s;
+    var v = document.getElementById('video');
+    v.srcObject = s;
+    v.style.display = 'block';
+    document.getElementById('cam-idle').style.display = 'none';
+    document.getElementById('cam-frame').style.display = 'block';
+    document.getElementById('start-btn').style.display = 'none';
+    document.getElementById('cap-btn').style.display = 'flex';
+  }).catch(function () {
+    var idle = document.getElementById('cam-idle');
+    idle.querySelector('.cam-idle-text').textContent = 'Camera access denied';
+    idle.querySelector('.cam-idle-hint').textContent = 'Please allow camera permission in browser settings';
+  });
+}
+
+function capturePhoto() {
+  var v = document.getElementById('video');
+  var c = document.createElement('canvas');
+  c.width  = v.videoWidth  || 640;
+  c.height = v.videoHeight || 480;
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  photoData = c.toDataURL('image/jpeg', 0.88);
+
+  var img = document.getElementById('snap-img');
+  img.src = photoData;
+  img.style.display = 'block';
+  document.getElementById('video').style.display = 'none';
+  document.getElementById('cam-frame').style.display = 'none';
+  document.getElementById('cap-btn').style.display = 'none';
+  document.getElementById('retake-btn').style.display = 'flex';
+
+  if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+  updateChecklist();
+}
+
+function retakePhoto() {
+  document.getElementById('snap-img').style.display = 'none';
+  document.getElementById('retake-btn').style.display = 'none';
+  document.getElementById('cam-idle').style.display = 'flex';
+  document.getElementById('start-btn').style.display = 'flex';
+  document.getElementById('cap-btn').style.display = 'none';
+  photoData = null;
+  updateChecklist();
+}
+
+/* ─── LOCATION ──────────────────────────────────────── */
+function getLocation() {
+  var btn = document.getElementById('loc-btn');
+  btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg> Detecting GPS…';
+  btn.disabled = true;
+
+  if (!navigator.geolocation) {
+    document.getElementById('gps-coords').textContent = 'Geolocation not supported';
+    btn.textContent = 'Not available'; btn.disabled = false; return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    function (p) {
+      locData = { lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy) };
+      document.getElementById('gps-coords').textContent =
+        locData.lat.toFixed(6) + '° N,  ' + locData.lng.toFixed(6) + '° E';
+      document.getElementById('gps-meta').textContent = 'Accuracy: ±' + locData.acc + ' metres · GPS captured';
+      document.getElementById('gps-card').classList.add('detected');
+      btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Update Location';
+      btn.disabled = false;
+      updateChecklist();
+    },
+    function () {
+      document.getElementById('gps-coords').textContent = 'Unable to detect location';
+      document.getElementById('gps-meta').textContent = 'Allow location access in browser settings, then retry';
+      btn.innerHTML = 'Retry'; btn.disabled = false;
+    },
+    { enableHighAccuracy: true, timeout: 14000 }
+  );
+}
+
+/* ─── CHECKLIST ─────────────────────────────────────── */
+function updateChecklist() {
+  var nameOk = document.getElementById('emp-name').value.trim().length > 0;
+  document.getElementById('chk-name').classList.toggle('done', nameOk);
+  document.getElementById('chk-photo').classList.toggle('done', !!photoData);
+  document.getElementById('chk-loc').classList.toggle('done', !!locData);
+}
+document.getElementById('emp-name').addEventListener('input', updateChecklist);
+
+/* ─── SUBMIT ────────────────────────────────────────── */
+function submitAttendance() {
+  var name    = document.getElementById('emp-name').value.trim();
+  var empid   = document.getElementById('emp-id').value.trim();
+  var branch  = document.getElementById('branch').value;
+  var jobno   = document.getElementById('job-no').value.trim();
+  var siteloc = document.getElementById('site-loc').value.trim();
+  var type    = checkType;
+
+  if (!name)      { alert('Please enter the employee name.'); return; }
+  if (!photoData) { alert('Please capture a photo first.'); return; }
+  if (!locData)   { alert('Please detect GPS location first.'); return; }
+
+  var now = new Date();
+  var rec = {
+    name: name, empid: empid || '—', branch: branch || '—',
+    jobno: jobno || '—', siteloc: siteloc || '—',
+    photo: photoData, lat: locData.lat, lng: locData.lng, acc: locData.acc,
+    type: type,
+    time: now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }),
+    date: now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+    ts: now.toISOString()
+  };
+
+  records.unshift(rec);
+  renderLog();
+  resetForm();
+  showToast();
+}
+
+/* ─── RESET ─────────────────────────────────────────── */
+function resetForm() {
+  ['emp-name', 'emp-id', 'job-no', 'site-loc'].forEach(function (id) {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('branch').value = '';
+  setType('IN');
+  document.getElementById('snap-img').style.display = 'none';
+  document.getElementById('retake-btn').style.display = 'none';
+  document.getElementById('cam-idle').style.display = 'flex';
+  document.getElementById('start-btn').style.display = 'flex';
+  document.getElementById('cap-btn').style.display = 'none';
+  document.getElementById('gps-coords').textContent = 'Not detected yet';
+  document.getElementById('gps-meta').textContent = 'Tap below to detect GPS coordinates';
+  document.getElementById('gps-card').classList.remove('detected');
+  document.getElementById('loc-btn').innerHTML =
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg> Detect My Location';
+  document.getElementById('loc-btn').disabled = false;
+  photoData = null; locData = null;
+  updateChecklist();
+}
+
+/* ─── RENDER LOG ────────────────────────────────────── */
+function renderLog() {
+  var total = records.length;
+  var ins   = records.filter(function (r) { return r.type === 'IN'; }).length;
+  var outs  = total - ins;
+
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-in').textContent    = ins;
+  document.getElementById('stat-out').textContent   = outs;
+
+  if (total === 0) {
+    document.getElementById('log-list').innerHTML =
+      '<div class="empty-log">' +
+      '<div class="empty-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>' +
+      '<p class="empty-title">No entries yet</p>' +
+      '<p class="empty-hint">Completed check-ins will appear here</p></div>';
+    return;
+  }
+
+  var html = '';
+  records.forEach(function (r) {
+    var badgeCls  = r.type === 'IN' ? 'badge-in' : 'badge-out';
+    var badgeTxt  = r.type === 'IN' ? 'Check IN' : 'Check OUT';
+    var badgeDot  = r.type === 'IN'
+      ? '<svg width="6" height="6" viewBox="0 0 6 6"><circle cx="3" cy="3" r="3" fill="#16a34a"/></svg>'
+      : '<svg width="6" height="6" viewBox="0 0 6 6"><circle cx="3" cy="3" r="3" fill="#dc2626"/></svg>';
+
+    html +=
+      '<div class="log-entry">' +
+        '<img class="entry-photo" src="' + r.photo + '" alt="' + escHtml(r.name) + '" />' +
+        '<div class="entry-body">' +
+          '<div class="entry-top">' +
+            '<div><div class="entry-name">' + escHtml(r.name) + '</div><div class="entry-id">' + escHtml(r.empid) + '</div></div>' +
+            '<span class="badge ' + badgeCls + '">' + badgeDot + badgeTxt + '</span>' +
+          '</div>' +
+          '<div class="entry-meta">' +
+            metaTag('branch', escHtml(r.branch)) +
+            metaTag('job', 'Job: ' + escHtml(r.jobno)) +
+            metaTag('pin', escHtml(r.siteloc) !== '—' ? escHtml(r.siteloc) : 'No site') +
+            '<span class="meta-tag mono">' + r.lat.toFixed(4) + ', ' + r.lng.toFixed(4) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="entry-time">' + r.time + '<br><span style="font-weight:400;color:#94a3b8;font-size:10px">' + r.date + '</span></div>' +
+      '</div>';
+  });
+
+  document.getElementById('log-list').innerHTML = html;
+}
+
+function metaTag(icon, text) {
+  var icons = {
+    branch: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+    job:    '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>',
+    pin:    '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'
+  };
+  return '<span class="meta-tag">' + (icons[icon] || '') + text + '</span>';
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ─── TOAST ─────────────────────────────────────────── */
+function showToast() {
+  var t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(function () { t.classList.remove('show'); }, 3200);
+}
+
+/* ─── EXPORT CSV ────────────────────────────────────── */
+function exportCSV() {
+  if (records.length === 0) { alert('No records to export yet.'); return; }
+  var cols = ['Name','Employee ID','Branch','Job No','Site Location','Latitude','Longitude','Accuracy (m)','Type','Time','Date'];
+  var rows = records.map(function (r) {
+    return [r.name, r.empid, r.branch, r.jobno, r.siteloc,
+            r.lat.toFixed(6), r.lng.toFixed(6), r.acc, r.type, r.time, r.date]
+      .map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
+  });
+  var csv  = cols.join(',') + '\n' + rows.join('\n');
+  var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  var a    = document.createElement('a');
+  a.href   = URL.createObjectURL(blob);
+  a.download = 'attendance_' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+/* ─── CSS SPIN KEYFRAME ──────────────────────────────── */
+var style = document.createElement('style');
+style.textContent = '@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }';
+document.head.appendChild(style);
+
+</script>
 </body>
 </html>
